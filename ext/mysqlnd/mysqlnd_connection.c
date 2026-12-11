@@ -469,7 +469,9 @@ MYSQLND_METHOD(mysqlnd_conn_data, get_updated_connect_flags)(MYSQLND_CONN_DATA *
 				vio->data->options.ssl_cert ||
 				vio->data->options.ssl_ca ||
 				vio->data->options.ssl_capath ||
-				vio->data->options.ssl_cipher))
+				vio->data->options.ssl_cipher ||
+				vio->data->options.ssl_min_proto_version ||
+				vio->data->options.ssl_max_proto_version))
 	{
 		mysql_flags |= CLIENT_SSL;
 	}
@@ -659,6 +661,13 @@ MYSQLND_METHOD(mysqlnd_conn_data, connect)(MYSQLND_CONN_DATA * conn,
 	transport = conn->m->get_scheme(conn, hostname, &socket_or_pipe, port, &unix_socket, &named_pipe);
 
 	mysql_flags = conn->m->get_updated_connect_flags(conn, mysql_flags);
+
+	if (conn->vio->data->options.ssl_max_proto_version &&
+		conn->vio->data->options.ssl_min_proto_version > conn->vio->data->options.ssl_max_proto_version)
+	{
+		SET_CLIENT_ERROR(conn->error_info, CR_UNKNOWN_ERROR, UNKNOWN_SQLSTATE, "Minimum TLS protocol version is above the maximum");
+		goto err;
+	}
 
 	{
 		const MYSQLND_CSTRING scheme = { transport.s, transport.l };
@@ -1419,6 +1428,21 @@ MYSQLND_METHOD(mysqlnd_conn_data, set_client_option)(MYSQLND_CONN_DATA * const c
 		case MYSQL_OPT_CONNECT_TIMEOUT:
 		case MYSQLND_OPT_NET_READ_BUFFER_SIZE:
 			ret = conn->vio->data->m.set_client_option(conn->vio, option, value);
+			break;
+		case MYSQLND_OPT_SSL_MIN_PROTO_VERSION:
+		case MYSQLND_OPT_SSL_MAX_PROTO_VERSION:
+			/* The values of the STREAM_CRYPTO_PROTO_TLSv1_* constants */
+			switch (*(unsigned int*) value) {
+				case STREAM_CRYPTO_METHOD_TLSv1_0_SERVER:
+				case STREAM_CRYPTO_METHOD_TLSv1_1_SERVER:
+				case STREAM_CRYPTO_METHOD_TLSv1_2_SERVER:
+				case STREAM_CRYPTO_METHOD_TLSv1_3_SERVER:
+					ret = conn->vio->data->m.set_client_option(conn->vio, option, value);
+					break;
+				default:
+					SET_CLIENT_ERROR(conn->error_info, CR_UNKNOWN_ERROR, UNKNOWN_SQLSTATE, "Invalid TLS protocol version");
+					ret = FAIL;
+			}
 			break;
 		case MYSQLND_OPT_NET_CMD_BUFFER_SIZE:
 		case MYSQL_OPT_COMPRESS:

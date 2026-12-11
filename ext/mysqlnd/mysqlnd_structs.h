@@ -247,6 +247,8 @@ typedef struct st_mysqlnd_vio_options
 	char		*ssl_capath;
 	char		*ssl_cipher;
 	char		*ssl_passphrase;
+	unsigned int	ssl_min_proto_version;
+	unsigned int	ssl_max_proto_version;
 	enum mysqlnd_ssl_peer {
 		MYSQLND_SSL_PEER_DEFAULT = 0,
 		MYSQLND_SSL_PEER_VERIFY = 1,

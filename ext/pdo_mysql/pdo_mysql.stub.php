@@ -67,6 +67,12 @@ class Mysql extends \PDO
 #ifdef PDO_USE_MYSQLND
     /** @cvalue PDO_MYSQL_ATTR_SSL_VERIFY_SERVER_CERT */
     public const int ATTR_SSL_VERIFY_SERVER_CERT = UNKNOWN;
+
+    /** @cvalue PDO_MYSQL_ATTR_SSL_MIN_PROTO_VERSION */
+    public const int ATTR_SSL_MIN_PROTO_VERSION = UNKNOWN;
+
+    /** @cvalue PDO_MYSQL_ATTR_SSL_MAX_PROTO_VERSION */
+    public const int ATTR_SSL_MAX_PROTO_VERSION = UNKNOWN;
 #endif
 #if MYSQL_VERSION_ID >= 80021 || defined(PDO_USE_MYSQLND)
     /** @cvalue PDO_MYSQL_ATTR_LOCAL_INFILE_DIRECTORY */

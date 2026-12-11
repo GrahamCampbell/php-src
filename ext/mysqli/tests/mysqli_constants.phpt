@@ -138,6 +138,8 @@ $expected_constants = array_merge($expected_constants, array(
 ));
 
 $expected_constants['MYSQLI_OPT_SSL_VERIFY_SERVER_CERT'] = true;
+$expected_constants['MYSQLI_OPT_SSL_MIN_PROTO_VERSION'] = true;
+$expected_constants['MYSQLI_OPT_SSL_MAX_PROTO_VERSION'] = true;
 
 /* pretty dump test, but that is the best way to mimic mysql.c */
 $expected_constants["MYSQLI_DATA_TRUNCATED"] = true;
