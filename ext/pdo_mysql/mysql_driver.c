@@ -902,6 +902,28 @@ static int pdo_mysql_handle_factory(pdo_dbh_t *dbh, zval *driver_options)
 					CLIENT_SSL_DONT_VERIFY_SERVER_CERT;
 			}
 		}
+		{
+			zend_long ssl_min_proto_version = pdo_attr_lval(driver_options,
+					PDO_MYSQL_ATTR_SSL_MIN_PROTO_VERSION, -1);
+			if (ssl_min_proto_version != -1) {
+				unsigned int value = (unsigned int) ssl_min_proto_version;
+				if (mysql_options(H->server, MYSQLND_OPT_SSL_MIN_PROTO_VERSION, (const char *) &value)) {
+					pdo_mysql_error(dbh);
+					goto cleanup;
+				}
+			}
+		}
+		{
+			zend_long ssl_max_proto_version = pdo_attr_lval(driver_options,
+					PDO_MYSQL_ATTR_SSL_MAX_PROTO_VERSION, -1);
+			if (ssl_max_proto_version != -1) {
+				unsigned int value = (unsigned int) ssl_max_proto_version;
+				if (mysql_options(H->server, MYSQLND_OPT_SSL_MAX_PROTO_VERSION, (const char *) &value)) {
+					pdo_mysql_error(dbh);
+					goto cleanup;
+				}
+			}
+		}
 #endif
 	}
 

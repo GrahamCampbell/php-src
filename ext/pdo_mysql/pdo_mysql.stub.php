@@ -72,6 +72,13 @@ class Mysql extends \PDO
     /** @cvalue PDO_MYSQL_ATTR_LOCAL_INFILE_DIRECTORY */
     public const int ATTR_LOCAL_INFILE_DIRECTORY = UNKNOWN;
 #endif
+#ifdef PDO_USE_MYSQLND
+    /** @cvalue PDO_MYSQL_ATTR_SSL_MIN_PROTO_VERSION */
+    public const int ATTR_SSL_MIN_PROTO_VERSION = UNKNOWN;
+
+    /** @cvalue PDO_MYSQL_ATTR_SSL_MAX_PROTO_VERSION */
+    public const int ATTR_SSL_MAX_PROTO_VERSION = UNKNOWN;
+#endif
 
     public function getWarningCount(): int {}
 }

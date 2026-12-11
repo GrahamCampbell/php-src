@@ -128,9 +128,27 @@ PHP 8.7 UPGRADE NOTES
     A ValueError is thrown if the array is empty or contains an invalid
     locale, and a TypeError if it contains a non-string value.
 
+- MySQLi:
+  . Added the MYSQLI_OPT_SSL_MIN_PROTO_VERSION and
+    MYSQLI_OPT_SSL_MAX_PROTO_VERSION options for mysqli_options() to set the
+    minimum and maximum TLS version of a connection. The value is one of the
+    STREAM_CRYPTO_PROTO_TLSv1_* constants. As with mysqli_ssl_set(), setting
+    either option enables TLS for the connection and verifies the server
+    certificate unless MYSQLI_CLIENT_SSL_DONT_VERIFY_SERVER_CERT is passed to
+    mysqli_real_connect().
+
 - OpenSSL:
   . Added the "groups" SSL stream context option to set the TLS key exchange
     groups, e.g. "X25519MLKEM768:X25519".
+
+- PDO_MYSQL:
+  . Added Pdo\Mysql::ATTR_SSL_MIN_PROTO_VERSION and
+    Pdo\Mysql::ATTR_SSL_MAX_PROTO_VERSION to set the minimum and maximum TLS
+    version of a connection. The value is one of the
+    STREAM_CRYPTO_PROTO_TLSv1_* constants. As with Pdo\Mysql::ATTR_SSL_CIPHER,
+    setting either attribute enables TLS for the connection and verifies the
+    server certificate unless Pdo\Mysql::ATTR_SSL_VERIFY_SERVER_CERT is set
+    to false. Only available with mysqlnd.
 
 - Streams:
   . The so_linger, so_rcvbuf and so_sndbuf stream socket context options are
@@ -221,6 +239,10 @@ PHP 8.7 UPGRADE NOTES
     CURLOPT_SERVER_RESPONSE_TIMEOUT_MS.
   . CURLOPT_MAIL_RCPT_ALLOWFAILS is the correctly spelled alternative to
     CURLOPT_MAIL_RCPT_ALLLOWFAILS.
+
+- MySQLi:
+  . MYSQLI_OPT_SSL_MIN_PROTO_VERSION.
+  . MYSQLI_OPT_SSL_MAX_PROTO_VERSION.
 
 ========================================
 11. Changes to INI File Handling

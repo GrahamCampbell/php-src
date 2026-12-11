@@ -411,6 +411,12 @@ MYSQLND_METHOD(mysqlnd_vio, set_client_option)(MYSQLND_VIO * const net, enum_mys
 				net->data->options.ssl_passphrase = value? mnd_pestrdup(value, pers) : NULL;
 				break;
 			}
+		case MYSQLND_OPT_SSL_MIN_PROTO_VERSION:
+			net->data->options.ssl_min_proto_version = *(unsigned int*) value;
+			break;
+		case MYSQLND_OPT_SSL_MAX_PROTO_VERSION:
+			net->data->options.ssl_max_proto_version = *(unsigned int*) value;
+			break;
 		case MYSQL_OPT_SSL_VERIFY_SERVER_CERT:
 		{
 			enum mysqlnd_ssl_peer val = *((enum mysqlnd_ssl_peer *)value);
@@ -559,6 +565,18 @@ MYSQLND_METHOD(mysqlnd_vio, enable_ssl)(MYSQLND_VIO * const net)
 		ZVAL_STRING(&cipher_zval, net->data->options.ssl_cipher);
 		php_stream_context_set_option(context, "ssl", "ciphers", &cipher_zval);
 		zval_ptr_dtor(&cipher_zval);
+		any_flag = TRUE;
+	}
+	if (net->data->options.ssl_min_proto_version) {
+		zval min_proto_version_zval;
+		ZVAL_LONG(&min_proto_version_zval, net->data->options.ssl_min_proto_version);
+		php_stream_context_set_option(context, "ssl", "min_proto_version", &min_proto_version_zval);
+		any_flag = TRUE;
+	}
+	if (net->data->options.ssl_max_proto_version) {
+		zval max_proto_version_zval;
+		ZVAL_LONG(&max_proto_version_zval, net->data->options.ssl_max_proto_version);
+		php_stream_context_set_option(context, "ssl", "max_proto_version", &max_proto_version_zval);
 		any_flag = TRUE;
 	}
 	{
