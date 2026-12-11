@@ -51,6 +51,7 @@ void mysqli_common_connect(INTERNAL_FUNCTION_PARAMETERS, bool is_real_connect, b
 	char				*hostname = NULL, *username=NULL, *passwd=NULL, *dbname=NULL, *socket=NULL,
 						*ssl_key = NULL, *ssl_cert = NULL, *ssl_ca = NULL, *ssl_capath = NULL,
 						*ssl_cipher = NULL;
+	unsigned int		ssl_min_proto_version = 0, ssl_max_proto_version = 0;
 	size_t				hostname_len = 0, username_len = 0, passwd_len = 0, dbname_len = 0, socket_len = 0;
 	bool			persistent = false, ssl = false;
 	zend_long			port = 0, flags = 0;
@@ -199,6 +200,8 @@ void mysqli_common_connect(INTERNAL_FUNCTION_PARAMETERS, bool is_real_connect, b
 									ssl_ca = mysql->mysql->data->vio->data->options.ssl_ca ? estrdup(mysql->mysql->data->vio->data->options.ssl_ca) : NULL;
 									ssl_capath = mysql->mysql->data->vio->data->options.ssl_capath ? estrdup(mysql->mysql->data->vio->data->options.ssl_capath) : NULL;
 									ssl_cipher = mysql->mysql->data->vio->data->options.ssl_cipher ? estrdup(mysql->mysql->data->vio->data->options.ssl_cipher) : NULL;
+									ssl_min_proto_version = mysql->mysql->data->vio->data->options.ssl_min_proto_version;
+									ssl_max_proto_version = mysql->mysql->data->vio->data->options.ssl_max_proto_version;
 								}
 
 								mysqli_close(mysql->mysql, MYSQLI_CLOSE_IMPLICIT);
@@ -237,6 +240,12 @@ void mysqli_common_connect(INTERNAL_FUNCTION_PARAMETERS, bool is_real_connect, b
 	if (ssl) {
 		/* if we're here, this means previous conn was ssl, repopulate settings */
 		mysql_ssl_set(mysql->mysql, ssl_key, ssl_cert, ssl_ca, ssl_capath, ssl_cipher);
+		if (ssl_min_proto_version) {
+			mysql_options(mysql->mysql, MYSQLND_OPT_SSL_MIN_PROTO_VERSION, (char *)&ssl_min_proto_version);
+		}
+		if (ssl_max_proto_version) {
+			mysql_options(mysql->mysql, MYSQLND_OPT_SSL_MAX_PROTO_VERSION, (char *)&ssl_max_proto_version);
+		}
 
 		if (ssl_key) {
 		    efree(ssl_key);

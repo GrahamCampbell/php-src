@@ -1,5 +1,5 @@
 /* This is a generated file, edit pdo_mysql.stub.php instead.
- * Stub hash: 9d2c0327499693f1ca2825a9ad42ad769f44a24a */
+ * Stub hash: 4ed683ccd1c5eafd86b47e84320c61c03edbe09c */
 
 ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_class_Pdo_Mysql_getWarningCount, 0, 0, IS_LONG, 0)
 ZEND_END_ARG_INFO()
@@ -138,6 +138,20 @@ static zend_class_entry *register_class_Pdo_Mysql(zend_class_entry *class_entry_
 	zend_string *const_ATTR_LOCAL_INFILE_DIRECTORY_name = zend_string_init_interned("ATTR_LOCAL_INFILE_DIRECTORY", sizeof("ATTR_LOCAL_INFILE_DIRECTORY") - 1, true);
 	zend_declare_typed_class_constant(class_entry, const_ATTR_LOCAL_INFILE_DIRECTORY_name, &const_ATTR_LOCAL_INFILE_DIRECTORY_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_LONG));
 	zend_string_release_ex(const_ATTR_LOCAL_INFILE_DIRECTORY_name, true);
+#endif
+#if defined(PDO_USE_MYSQLND)
+
+	zval const_ATTR_SSL_MIN_PROTO_VERSION_value;
+	ZVAL_LONG(&const_ATTR_SSL_MIN_PROTO_VERSION_value, PDO_MYSQL_ATTR_SSL_MIN_PROTO_VERSION);
+	zend_string *const_ATTR_SSL_MIN_PROTO_VERSION_name = zend_string_init_interned("ATTR_SSL_MIN_PROTO_VERSION", sizeof("ATTR_SSL_MIN_PROTO_VERSION") - 1, true);
+	zend_declare_typed_class_constant(class_entry, const_ATTR_SSL_MIN_PROTO_VERSION_name, &const_ATTR_SSL_MIN_PROTO_VERSION_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_LONG));
+	zend_string_release_ex(const_ATTR_SSL_MIN_PROTO_VERSION_name, true);
+
+	zval const_ATTR_SSL_MAX_PROTO_VERSION_value;
+	ZVAL_LONG(&const_ATTR_SSL_MAX_PROTO_VERSION_value, PDO_MYSQL_ATTR_SSL_MAX_PROTO_VERSION);
+	zend_string *const_ATTR_SSL_MAX_PROTO_VERSION_name = zend_string_init_interned("ATTR_SSL_MAX_PROTO_VERSION", sizeof("ATTR_SSL_MAX_PROTO_VERSION") - 1, true);
+	zend_declare_typed_class_constant(class_entry, const_ATTR_SSL_MAX_PROTO_VERSION_name, &const_ATTR_SSL_MAX_PROTO_VERSION_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_LONG));
+	zend_string_release_ex(const_ATTR_SSL_MAX_PROTO_VERSION_name, true);
 #endif
 
 	return class_entry;

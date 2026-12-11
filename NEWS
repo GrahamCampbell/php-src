@@ -131,6 +131,10 @@ PHP                                                                        NEWS
   . Fixed field_count not resetting on OK packet. (Kamil Tekiela)
   . Fixed bug GH-24609 (OK packets without an info message rejected on x32
     builds). (lazerg)
+  . Added options to set the minimum and maximum TLS version of a connection,
+    available as MYSQLI_OPT_SSL_MIN_PROTO_VERSION,
+    MYSQLI_OPT_SSL_MAX_PROTO_VERSION, Pdo\Mysql::ATTR_SSL_MIN_PROTO_VERSION
+    and Pdo\Mysql::ATTR_SSL_MAX_PROTO_VERSION. (GrahamCampbell)
 
 - MySQLi:
   . Fixed bug GH-25779 (mysqli_fetch_object() crashes with JIT when the
