@@ -3691,6 +3691,20 @@ static inline int php_openssl_tcp_sockop_accept(php_stream *stream, php_openssl_
 }
 /* }}} */
 
+#if PHP_OPENSSL_API_VERSION >= 0x30000
+static const char *php_openssl_get_negotiated_group_name(SSL *ssl) /* {{{ */
+{
+#if PHP_OPENSSL_API_VERSION >= 0x30200
+	return SSL_get0_group_name(ssl);
+#else
+	int nid = SSL_get_negotiated_group(ssl);
+
+	return nid != NID_undef ? SSL_group_to_name(ssl, nid) : NULL;
+#endif
+}
+/* }}} */
+#endif
+
 static int php_openssl_sockop_set_option(php_stream *stream, int option, int value, void *ptrparam)  /* {{{ */
 {
 	php_openssl_netstream_data_t *sslsock = (php_openssl_netstream_data_t*)stream->abstract;
@@ -3730,6 +3744,15 @@ static int php_openssl_sockop_set_option(php_stream *stream, int option, int val
 				add_assoc_long(&tmp, "cipher_bits", SSL_CIPHER_get_bits(cipher, NULL));
 				add_assoc_string(&tmp, "cipher_version", SSL_CIPHER_get_version(cipher));
 				add_assoc_bool(&tmp, "session_reused", SSL_session_reused(sslsock->ssl_handle));
+
+#if PHP_OPENSSL_API_VERSION >= 0x30000
+				{
+					const char *group = php_openssl_get_negotiated_group_name(sslsock->ssl_handle);
+					if (group) {
+						add_assoc_string(&tmp, "group", group);
+					}
+				}
+#endif
 
 #ifdef HAVE_TLS13
 				/* Report early data (0-RTT) outcome only when it was attempted */
