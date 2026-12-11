@@ -180,6 +180,11 @@ PHP 8.7 UPGRADE NOTES
 - OpenSSL:
   . Added the "groups" SSL stream context option to set the TLS key exchange
     groups, e.g. "X25519MLKEM768:X25519".
+  . Added a "group" key to the crypto array of stream_get_meta_data() with
+    the name OpenSSL gives the negotiated TLS key exchange group, e.g.
+    "X25519MLKEM768". The key is absent when no group was negotiated, e.g.
+    TLS 1.2 with RSA key exchange, and when PHP is built with OpenSSL older
+    than 3.0.
 
 - Streams:
   . The so_linger, so_rcvbuf and so_sndbuf stream socket context options are
