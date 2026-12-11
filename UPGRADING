@@ -136,6 +136,13 @@ PHP 8.7 UPGRADE NOTES
     either option enables TLS for the connection and verifies the server
     certificate unless MYSQLI_CLIENT_SSL_DONT_VERIFY_SERVER_CERT is passed to
     mysqli_real_connect().
+  . Added the MYSQLI_OPT_SSL_GROUPS option for mysqli_options() to set the TLS
+    key exchange groups of a connection. The value is passed to the "groups"
+    SSL stream context option. Setting the option enables TLS and server
+    certificate verification in the same way. A TLS 1.2 handshake can
+    complete without using any of the listed groups; set
+    MYSQLI_OPT_SSL_MIN_PROTO_VERSION to STREAM_CRYPTO_PROTO_TLSv1_3 to
+    enforce the list.
 
 - OpenSSL:
   . Added the "groups" SSL stream context option to set the TLS key exchange
@@ -149,6 +156,13 @@ PHP 8.7 UPGRADE NOTES
     setting either attribute enables TLS for the connection and verifies the
     server certificate unless Pdo\Mysql::ATTR_SSL_VERIFY_SERVER_CERT is set
     to false. Only available with mysqlnd.
+  . Added Pdo\Mysql::ATTR_SSL_GROUPS to set the TLS key exchange groups of a
+    connection. The value is passed to the "groups" SSL stream context
+    option. Setting the attribute enables TLS and server certificate
+    verification in the same way. A TLS 1.2 handshake can complete without
+    using any of the listed groups; set
+    Pdo\Mysql::ATTR_SSL_MIN_PROTO_VERSION to STREAM_CRYPTO_PROTO_TLSv1_3 to
+    enforce the list. Only available with mysqlnd.
 
 - Streams:
   . The so_linger, so_rcvbuf and so_sndbuf stream socket context options are
@@ -243,6 +257,7 @@ PHP 8.7 UPGRADE NOTES
 - MySQLi:
   . MYSQLI_OPT_SSL_MIN_PROTO_VERSION.
   . MYSQLI_OPT_SSL_MAX_PROTO_VERSION.
+  . MYSQLI_OPT_SSL_GROUPS.
 
 ========================================
 11. Changes to INI File Handling

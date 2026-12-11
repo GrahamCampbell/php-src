@@ -471,7 +471,8 @@ MYSQLND_METHOD(mysqlnd_conn_data, get_updated_connect_flags)(MYSQLND_CONN_DATA *
 				vio->data->options.ssl_capath ||
 				vio->data->options.ssl_cipher ||
 				vio->data->options.ssl_min_proto_version ||
-				vio->data->options.ssl_max_proto_version))
+				vio->data->options.ssl_max_proto_version ||
+				vio->data->options.ssl_groups))
 	{
 		mysql_flags |= CLIENT_SSL;
 	}
@@ -1417,6 +1418,7 @@ MYSQLND_METHOD(mysqlnd_conn_data, set_client_option)(MYSQLND_CONN_DATA * const c
 		case MYSQLND_OPT_SSL_CA:
 		case MYSQLND_OPT_SSL_CAPATH:
 		case MYSQLND_OPT_SSL_CIPHER:
+		case MYSQLND_OPT_SSL_GROUPS:
 		case MYSQL_OPT_SSL_VERIFY_SERVER_CERT:
 		case MYSQL_OPT_CONNECT_TIMEOUT:
 		case MYSQLND_OPT_NET_READ_BUFFER_SIZE:

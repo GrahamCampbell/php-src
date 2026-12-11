@@ -78,6 +78,9 @@ class Mysql extends \PDO
 
     /** @cvalue PDO_MYSQL_ATTR_SSL_MAX_PROTO_VERSION */
     public const int ATTR_SSL_MAX_PROTO_VERSION = UNKNOWN;
+
+    /** @cvalue PDO_MYSQL_ATTR_SSL_GROUPS */
+    public const int ATTR_SSL_GROUPS = UNKNOWN;
 #endif
 
     public function getWarningCount(): int {}
