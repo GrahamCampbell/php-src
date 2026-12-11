@@ -924,6 +924,17 @@ static int pdo_mysql_handle_factory(pdo_dbh_t *dbh, zval *driver_options)
 				}
 			}
 		}
+		{
+			zend_string *ssl_groups = pdo_attr_strval(driver_options, PDO_MYSQL_ATTR_SSL_GROUPS, NULL);
+			if (ssl_groups) {
+				if (mysql_options(H->server, MYSQLND_OPT_SSL_GROUPS, ZSTR_VAL(ssl_groups))) {
+					pdo_mysql_error(dbh);
+					zend_string_release_ex(ssl_groups, 0);
+					goto cleanup;
+				}
+				zend_string_release_ex(ssl_groups, 0);
+			}
+		}
 #endif
 	}
 

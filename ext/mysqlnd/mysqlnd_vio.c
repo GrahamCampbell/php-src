@@ -417,6 +417,15 @@ MYSQLND_METHOD(mysqlnd_vio, set_client_option)(MYSQLND_VIO * const net, enum_mys
 		case MYSQLND_OPT_SSL_MAX_PROTO_VERSION:
 			net->data->options.ssl_max_proto_version = *(unsigned int*) value;
 			break;
+		case MYSQLND_OPT_SSL_GROUPS:
+			{
+				bool pers = net->persistent;
+				if (net->data->options.ssl_groups) {
+					mnd_pefree(net->data->options.ssl_groups, pers);
+				}
+				net->data->options.ssl_groups = value? mnd_pestrdup(value, pers) : NULL;
+				break;
+			}
 		case MYSQL_OPT_SSL_VERIFY_SERVER_CERT:
 		{
 			enum mysqlnd_ssl_peer val = *((enum mysqlnd_ssl_peer *)value);
@@ -579,6 +588,13 @@ MYSQLND_METHOD(mysqlnd_vio, enable_ssl)(MYSQLND_VIO * const net)
 		php_stream_context_set_option(context, "ssl", "max_proto_version", &max_proto_version_zval);
 		any_flag = TRUE;
 	}
+	if (net->data->options.ssl_groups) {
+		zval groups_zval;
+		ZVAL_STRING(&groups_zval, net->data->options.ssl_groups);
+		php_stream_context_set_option(context, "ssl", "groups", &groups_zval);
+		zval_ptr_dtor(&groups_zval);
+		any_flag = TRUE;
+	}
 	{
 		zval verify_peer_zval;
 		bool verify;
@@ -673,6 +689,10 @@ MYSQLND_METHOD(mysqlnd_vio, free_contents)(MYSQLND_VIO * net)
 	if (net->data->options.ssl_cipher) {
 		mnd_pefree(net->data->options.ssl_cipher, pers);
 		net->data->options.ssl_cipher = NULL;
+	}
+	if (net->data->options.ssl_groups) {
+		mnd_pefree(net->data->options.ssl_groups, pers);
+		net->data->options.ssl_groups = NULL;
 	}
 
 	DBG_VOID_RETURN;

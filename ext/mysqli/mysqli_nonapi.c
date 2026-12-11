@@ -50,7 +50,7 @@ void mysqli_common_connect(INTERNAL_FUNCTION_PARAMETERS, bool is_real_connect, b
 	zval				*object = getThis();
 	char				*hostname = NULL, *username=NULL, *passwd=NULL, *dbname=NULL, *socket=NULL,
 						*ssl_key = NULL, *ssl_cert = NULL, *ssl_ca = NULL, *ssl_capath = NULL,
-						*ssl_cipher = NULL;
+						*ssl_cipher = NULL, *ssl_groups = NULL;
 	unsigned int		ssl_min_proto_version = 0, ssl_max_proto_version = 0;
 	size_t				hostname_len = 0, username_len = 0, passwd_len = 0, dbname_len = 0, socket_len = 0;
 	bool			persistent = false, ssl = false;
@@ -202,6 +202,7 @@ void mysqli_common_connect(INTERNAL_FUNCTION_PARAMETERS, bool is_real_connect, b
 									ssl_cipher = mysql->mysql->data->vio->data->options.ssl_cipher ? estrdup(mysql->mysql->data->vio->data->options.ssl_cipher) : NULL;
 									ssl_min_proto_version = mysql->mysql->data->vio->data->options.ssl_min_proto_version;
 									ssl_max_proto_version = mysql->mysql->data->vio->data->options.ssl_max_proto_version;
+									ssl_groups = mysql->mysql->data->vio->data->options.ssl_groups ? estrdup(mysql->mysql->data->vio->data->options.ssl_groups) : NULL;
 								}
 
 								mysqli_close(mysql->mysql, MYSQLI_CLOSE_IMPLICIT);
@@ -245,6 +246,10 @@ void mysqli_common_connect(INTERNAL_FUNCTION_PARAMETERS, bool is_real_connect, b
 		}
 		if (ssl_max_proto_version) {
 			mysql_options(mysql->mysql, MYSQLND_OPT_SSL_MAX_PROTO_VERSION, (char *)&ssl_max_proto_version);
+		}
+		if (ssl_groups) {
+			mysql_options(mysql->mysql, MYSQLND_OPT_SSL_GROUPS, ssl_groups);
+			efree(ssl_groups);
 		}
 
 		if (ssl_key) {

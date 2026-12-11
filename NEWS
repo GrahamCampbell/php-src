@@ -163,6 +163,9 @@ PHP                                                                        NEWS
     available as MYSQLI_OPT_SSL_MIN_PROTO_VERSION,
     MYSQLI_OPT_SSL_MAX_PROTO_VERSION, Pdo\Mysql::ATTR_SSL_MIN_PROTO_VERSION
     and Pdo\Mysql::ATTR_SSL_MAX_PROTO_VERSION. (GrahamCampbell)
+  . Added an option to set the TLS key exchange groups of a connection,
+    available as MYSQLI_OPT_SSL_GROUPS and Pdo\Mysql::ATTR_SSL_GROUPS.
+    (GrahamCampbell)
 
 - MySQLi:
   . Fixed bug GH-25779 (mysqli_fetch_object() crashes with JIT when the

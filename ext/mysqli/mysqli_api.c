@@ -1176,6 +1176,7 @@ static int mysqli_options_get_option_zval_type(int option)
 		case MYSQL_INIT_COMMAND:
 		case MYSQL_SET_CHARSET_NAME:
 		case MYSQL_SERVER_PUBLIC_KEY:
+		case MYSQLND_OPT_SSL_GROUPS:
 		case MYSQL_OPT_LOAD_DATA_LOCAL_DIR:
 			return IS_STRING;
 
