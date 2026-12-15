@@ -167,6 +167,8 @@ PHP                                                                        NEWS
 
 - OpenSSL:
   . Added AES-GCM-SIV support. (Rakdos8)
+  . Fixed bug GH-26292 (Data is lost when a TLS 1.3 client closes a stream
+    without reading). (Graham Campbell)
 
 - PDO:
   . Fixed PDOStatement::getColumnMeta() reading out of bounds for an invalid

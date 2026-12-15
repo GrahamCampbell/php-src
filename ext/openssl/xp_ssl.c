@@ -24,6 +24,7 @@
 #include "streams/php_streams_int.h"
 #include "zend_smart_str.h"
 #include "zend_exceptions.h"
+#include "zend_hrtime.h"
 #include "php_openssl.h"
 #include "php_openssl_backend.h"
 #include "php_io.h"
@@ -249,7 +250,8 @@ typedef struct _php_openssl_netstream_data_t {
 #endif
 	char *url_name;
 	unsigned state_set:1;
-	unsigned _spare:31;
+	unsigned data_read:1;
+	unsigned _spare:30;
 } php_openssl_netstream_data_t;
 
 /* it doesn't matter that we do some hash traversal here, since it is done only
@@ -3400,6 +3402,9 @@ static ssize_t php_openssl_sockop_io(int read, php_stream *stream, char *buf, si
 
 		/* Tell PHP if we read / wrote bytes. */
 		if (nr_bytes > 0) {
+			if (read) {
+				sslsock->data_read = 1;
+			}
 			php_stream_notify_progress_increment(PHP_STREAM_CONTEXT(stream), nr_bytes, 0);
 		}
 
@@ -3461,6 +3466,31 @@ static int php_openssl_compare_timeval( struct timeval a, struct timeval b )
 	}
 }
 
+#ifdef HAVE_TLS13
+/* Closing a socket while session tickets are unread or still to come resets the connection, and written data
+ * that is not sent yet is lost. They are read raw because SSL_read() could call back into userland. */
+static void php_openssl_discard_tickets(php_openssl_netstream_data_t *sslsock) /* {{{ */
+{
+	char buf[8192];
+	zend_hrtime_t timeout = sslsock->s.is_blocked ? 500 : 0;
+	zend_hrtime_t start = zend_hrtime();
+	zend_hrtime_t elapsed = 0;
+
+	/* Most peers close in response, which ends the wait early */
+	shutdown(sslsock->s.socket, SHUT_WR);
+
+	do {
+		int n = php_pollfd_for_ms(sslsock->s.socket, POLLIN, (int) (timeout - elapsed));
+		if (n == 0 || (n < 0 && php_socket_errno() != EINTR)
+				|| (n > 0 && recv(sslsock->s.socket, buf, sizeof(buf), 0) <= 0)) {
+			break;
+		}
+		elapsed = (zend_hrtime() - start) / 1000000;
+	} while (elapsed < timeout);
+}
+/* }}} */
+#endif
+
 static int php_openssl_sockop_close(php_stream *stream, int close_handle) /* {{{ */
 {
 	php_openssl_netstream_data_t *sslsock = (php_openssl_netstream_data_t*)stream->abstract;
@@ -3473,6 +3503,12 @@ static int php_openssl_sockop_close(php_stream *stream, int close_handle) /* {{{
 		if (sslsock->ssl_active) {
 			SSL_shutdown(sslsock->ssl_handle);
 			sslsock->ssl_active = 0;
+#ifdef HAVE_TLS13
+			if (sslsock->is_client && !sslsock->data_read
+					&& SSL_version(sslsock->ssl_handle) == TLS1_3_VERSION) {
+				php_openssl_discard_tickets(sslsock);
+			}
+#endif
 		}
 		if (sslsock->ssl_handle) {
 			SSL_free(sslsock->ssl_handle);
