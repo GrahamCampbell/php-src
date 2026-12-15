@@ -143,6 +143,8 @@ PHP                                                                        NEWS
 - Streams:
   . Fixed bug GH-21700 (_php_stream_seek() assertion triggered on negative
     offset). (David Carlier)
+  . Fixed bug GH-XXXXX (Connecting with an infinite timeout gives up after the
+    first address). (Graham Campbell)
 
 - Sysvmsg:
   . Fixed msg_receive() reading past the end of the received message when
