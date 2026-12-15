@@ -94,6 +94,8 @@ PHP                                                                        NEWS
 - OpenSSL:
   . Fixed memory leaks when stream_socket_enable_crypto() is retried after a
     failed TLS setup. (adapik)
+  . Fixed bug GH-XXXXX (No warning when the "ciphers" SSL context option cannot
+    be used). (Graham Campbell)
 
 - PCRE:
   . Fixed bug GH-26100 (Cross-request use-after-free of the cached subpatterns
