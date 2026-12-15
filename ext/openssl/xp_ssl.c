@@ -1797,6 +1797,7 @@ static zend_result php_openssl_setup_crypto(php_stream *stream,
 #endif
 	if (cipherlist) {
 		if (SSL_CTX_set_cipher_list(sslsock->ctx, cipherlist) != 1) {
+			php_error_docref(NULL, E_WARNING, "Failed setting cipher list `%s'", cipherlist);
 			goto fail;
 		}
 	}
