@@ -252,7 +252,8 @@ php_mysqlnd_read_error_from_line(const zend_uchar * const buf, const size_t buf_
 	memcpy(sqlstate, unknown_sqlstate, MYSQLND_SQLSTATE_LENGTH);
 
 	if (buf_len > 2) {
-		*error_no = uint2korr(p);
+		/* The callers take 0 for no error */
+		*error_no = uint2korr(p) ? uint2korr(p) : CR_UNKNOWN_ERROR;
 		p+= 2;
 		/*
 		  sqlstate is following. No need to check for buf_left_len as we checked > 2 above,

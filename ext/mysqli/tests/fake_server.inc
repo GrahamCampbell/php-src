@@ -181,6 +181,17 @@ class my_mysqli_fake_packet_generator
         return $packet;
     }
 
+    public function server_error($error_number, $number = "01"): my_mysqli_fake_packet
+    {
+        $packet = new my_mysqli_fake_packet();
+        $packet->packet_length = "080000";
+        $packet->packet_number = $number;
+        $packet->header = "ff"; // ERR
+        $packet->error_number = $error_number;
+        $packet->message = self::create_packet_item('error');
+        return $packet;
+    }
+
     public function server_eof(): my_mysqli_fake_packet
     {
         $packet = new my_mysqli_fake_packet();
@@ -987,6 +998,18 @@ function my_mysqli_test_query_rset_header_field_over_read(my_mysqli_fake_server_
     $conn->read(65536);
 }
 
+function my_mysqli_test_query_error_number_zero(my_mysqli_fake_server_conn $conn): void
+{
+    $p = $conn->packet_generator->server_error("0000");
+
+    $conn->send_server_greetings();
+    $conn->read();
+    $conn->send_server_ok();
+    $conn->read();
+    $conn->send($p->to_bytes(), "Server Error [error number 0]");
+    $conn->read();
+}
+
 function my_mysqli_test_upsert_rset_header_affected_rows_over_read(my_mysqli_fake_server_conn $conn): void
 {
 	$ur = $conn->packet_generator->server_upsert_result_response();
@@ -1322,6 +1345,14 @@ function my_mysqli_test_greet_over_read(my_mysqli_fake_server_conn $conn): void
     $conn->read();
 }
 
+function my_mysqli_test_greet_error_number_zero(my_mysqli_fake_server_conn $conn): void
+{
+    $p = $conn->packet_generator->server_error("0000", "00");
+
+    $conn->send($p->to_bytes(), "Server Error instead of a Greeting [error number 0]");
+    $conn->read();
+}
+
 function my_mysqli_test_ok_affected_rows_over_read(my_mysqli_fake_server_conn $conn): void
 {
     $p = $conn->packet_generator->server_ok("01");
@@ -1545,6 +1576,19 @@ function my_mysqli_test_rset_field_no_fixed_block(my_mysqli_fake_server_conn $co
     fprintf(STDERR, "[*] Sending - Malicious Tabular Response [field length byte past the packet]: %d bytes\n", strlen($field));
     $conn->send(my_mysqli_raw_packet("\x01", 1) . my_mysqli_raw_packet($field, 2)
         . my_mysqli_raw_packet("\xfe\x00\x00\x22\x00", 3));
+    $conn->read();
+}
+
+function my_mysqli_test_rset_field_error_number_zero(my_mysqli_fake_server_conn $conn): void
+{
+    $rh = $conn->packet_generator->server_tabular_query_response()[0];
+    $p = $conn->packet_generator->server_error("0000", "02");
+
+    $conn->send_server_greetings();
+    $conn->read();
+    $conn->send_server_ok();
+    $conn->read();
+    $conn->send($conn->packets_to_bytes([$rh, $p]), "Server Error instead of a Column Definition [error number 0]");
     $conn->read();
 }
 
