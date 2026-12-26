@@ -200,6 +200,10 @@ PHP                                                                        NEWS
   . Fixed socket_accept() flagging a non-blocking accepted socket as blocking.
     (lacatoire)
 
+- SPL:
+  . Fixed bug GH-XXXXX (RegexIterator accepts elements when PCRE fails).
+    (Graham Campbell)
+
 - SQLite3:
   . Fixed bug GH-26084 (Out-of-bounds read in the authorizer for short ATTACH
     names with open_basedir). (lazerg, br1p4v3s1)

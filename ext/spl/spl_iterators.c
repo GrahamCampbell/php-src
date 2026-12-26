@@ -1829,8 +1829,15 @@ PHP_METHOD(RegexIterator, accept)
 		case REGIT_MODE_GET_MATCH:
 			zval_ptr_dtor(&intern->current.data);
 			ZVAL_UNDEF(&intern->current.data);
+			ZVAL_UNDEF(&zcount);
 			php_pcre_match_impl(intern->u.regex.pce, subject, &zcount,
 				&intern->current.data, intern->u.regex.mode == REGIT_MODE_ALL_MATCHES, intern->u.regex.preg_flags, 0);
+
+			if (UNEXPECTED(Z_TYPE(zcount) != IS_LONG)) {
+				zend_string_release_ex(subject, false);
+				RETURN_FALSE;
+			}
+
 			RETVAL_BOOL(Z_LVAL(zcount) > 0);
 			break;
 
@@ -1838,6 +1845,12 @@ PHP_METHOD(RegexIterator, accept)
 			zval_ptr_dtor(&intern->current.data);
 			ZVAL_UNDEF(&intern->current.data);
 			php_pcre_split_impl(intern->u.regex.pce, subject, &intern->current.data, -1, intern->u.regex.preg_flags);
+
+			if (UNEXPECTED(Z_TYPE(intern->current.data) != IS_ARRAY)) {
+				zend_string_release_ex(subject, false);
+				RETURN_FALSE;
+			}
+
 			count = zend_hash_num_elements(Z_ARRVAL(intern->current.data));
 			RETVAL_BOOL(count > 1);
 			break;
