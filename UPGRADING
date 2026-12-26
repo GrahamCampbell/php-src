@@ -145,6 +145,10 @@ PHP 8.7 UPGRADE NOTES
     Previously it stopped at TLS 1.2. Set the max_proto_version SSL context
     option to limit the version; the crypto_method option has no effect on
     these connections.
+  . The ftps:// wrapper now allows TLS 1.3 by default, except for uploads (see
+    GH-26292), and negotiates it when the server supports it. Previously it
+    stopped at TLS 1.2. Set the max_proto_version SSL context option to limit
+    the version; the crypto_method option has no effect on these connections.
 
 ========================================
 2. New Features
