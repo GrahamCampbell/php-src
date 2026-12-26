@@ -897,6 +897,11 @@ PHP_FUNCTION(socket_close)
 		php_stream *stream = NULL;
 		php_stream_from_zval_no_verify(stream, &php_socket->zstream);
 		if (stream != NULL) {
+			if ((stream->flags & PHP_STREAM_FLAG_NO_FCLOSE) != 0) {
+				php_error_docref(NULL, E_WARNING, "Cannot close the socket, as its stream must not be manually closed");
+				return;
+			}
+
 			/* close & destroy stream, incl. removing it from the rsrc list;
 			 * resource stored in php_sock->zstream will become invalid */
 			php_stream_free(stream,

@@ -199,6 +199,8 @@ PHP                                                                        NEWS
 - Sockets:
   . Fixed socket_accept() flagging a non-blocking accepted socket as blocking.
     (lacatoire)
+  . Fixed bug GH-XXXXX (Use-after-free when socket_close() closes a stream from
+    its user filter). (Graham Campbell)
 
 - SQLite3:
   . Fixed bug GH-26084 (Out-of-bounds read in the authorizer for short ATTACH
